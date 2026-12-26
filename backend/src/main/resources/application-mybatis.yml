@@ -1,0 +1,18 @@
+# ─────────────────────────────────────────────────────────────
+# mybatis : DB 처리를 JPA 대신 MyBatis(SQL 매퍼)로 — 환경 프로필(local/dev/prod)과 함께 켭니다.
+#   ./gradlew bootRun --args='--spring.profiles.active=local,mybatis'
+#   SPRING_PROFILES_ACTIVE=prod,mybatis java -jar ...
+#
+#   켜지는 것 : mybatis/service/MyBatis*Service, config/MyBatisDataInitializer, db/mybatis/schema.sql
+#   꺼지는 것 : JPA(Hibernate), JpaRepository, service/jpa/Jpa*Service, DataInitializer
+#   테이블 구조가 같아서 JPA 모드와 같은 DB 파일을 번갈아 써도 됩니다.
+# ─────────────────────────────────────────────────────────────
+spring:
+  autoconfigure:
+    exclude:   # JPA 끄기 (트랜잭션은 MyBatis 와 같은 DataSourceTransactionManager 가 담당)
+      - org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.jpa.JpaRepositoriesAutoConfiguration
+  sql:
+    init:
+      mode: always                                  # 시작할 때마다 실행 (IF NOT EXISTS 라 안전)
+      schema-locations: classpath:db/mybatis/schema.sql

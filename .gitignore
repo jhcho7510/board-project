@@ -1,0 +1,36 @@
+# ===== OS =====
+.DS_Store
+Thumbs.db
+
+# ===== IDE =====
+.idea/
+.vscode/
+*.iml
+
+# ===== 환경변수 / 비밀값 =====
+.env
+.env.*
+!.env.example
+
+# ===== 로그 =====
+*.log
+npm-debug.log*
+
+# ===== Backend (Spring Boot / Gradle) =====
+backend/.gradle/
+backend/build/
+backend/bin/
+!backend/gradle/wrapper/gradle-wrapper.jar
+
+# H2 파일 DB
+backend/data/
+*.mv.db
+*.trace.db
+
+# ===== Frontend (React / Vite) =====
+node_modules/
+frontend/dist/
+
+# ===== 학습 자료 (저장소에 올리려면 아래 두 줄 삭제) =====
+/*.pdf
+/*.mp4

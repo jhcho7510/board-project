@@ -1,0 +1,18 @@
+# 테스트 전용 설정 (@ActiveProfiles("test") 로 사용)
+# 실행용 DB(파일 ./data/boarddb)를 건드리지 않도록, 테스트는 매번 새 메모리 DB를 씁니다.
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+
+# 테스트는 샘플 계정(user1~4)과 관리자(admin)를 사용
+app:
+  cors:
+    allowed-origins: http://localhost:5173
+  seed:
+    sample-data: true
+  admin:
+    password: bd-admin-4Rt8w2

@@ -1,0 +1,42 @@
+# ─────────────────────────────────────────────────────────────
+# prod : 운영 서버용
+#   DB 접속 정보는 반드시 환경변수로 (기본값 없음 → 빠뜨리면 서버가 시작되지 않음)
+#   H2 콘솔 끔, SQL 로그 끔, 샘플 데이터 없음, 테이블 자동 변경 안 함, HTTPS 쿠키
+#
+#   필수: DB_URL, DB_USERNAME, DB_PASSWORD, CORS_ALLOWED_ORIGINS
+#   선택: ADMIN_PASSWORD(관리자 최초 생성), NAVER_SEARCH_CLIENT_ID/SECRET, SERVER_PORT
+#   첫 배포처럼 테이블이 아직 없으면 한 번만 JPA_DDL_AUTO=update 로 실행하세요.
+#   ※ MySQL/PostgreSQL 을 쓰려면 build.gradle 에 해당 JDBC 드라이버를 추가해야 합니다.
+# ─────────────────────────────────────────────────────────────
+server:
+  servlet:
+    session:
+      cookie:
+        secure: true        # HTTPS 에서만 세션 쿠키 전송
+  error:
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:validate}   # 엔티티와 테이블이 다르면 시작 실패 (데이터 보호)
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}
+  seed:
+    sample-data: false
+
+logging:
+  level:
+    root: info
+    com.example.board: info

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 카테고리 SQL (CategoryMapper.java 와 짝) -->
+<mapper namespace="com.example.board.mybatis.mapper.CategoryMapper">
+
+    <sql id="columns">id, name, sort_order, map_enabled</sql>
+
+    <select id="findAllOrdered" resultType="CategoryVO">
+        SELECT <include refid="columns"/>
+        FROM category
+        ORDER BY sort_order, id
+    </select>
+
+    <!-- 글이 없는 카테고리도 나오도록 LEFT JOIN, COUNT(p.id) 는 NULL 을 세지 않아 0 이 됨 -->
+    <select id="findAllWithPostCount" resultType="CategoryVO">
+        SELECT c.id, c.name, c.sort_order, c.map_enabled, COUNT(p.id) AS post_count
+        FROM category c
+        LEFT JOIN post p ON p.category_id = c.id
+        GROUP BY c.id, c.name, c.sort_order, c.map_enabled
+        ORDER BY c.sort_order, c.id
+    </select>
+
+    <select id="findById" resultType="CategoryVO">
+        SELECT <include refid="columns"/> FROM category WHERE id = #{id}
+    </select>
+
+    <select id="findByName" resultType="CategoryVO">
+        SELECT <include refid="columns"/> FROM category WHERE name = #{name}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM category
+    </select>
+
+    <select id="maxSortOrder" resultType="int">
+        SELECT COALESCE(MAX(sort_order), 0) FROM category
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO category (name, sort_order, map_enabled)
+        VALUES (#{name}, #{sortOrder}, #{mapEnabled,jdbcType=BOOLEAN})
+    </insert>
+
+    <update id="update">
+        UPDATE category
+        SET name = #{name}, sort_order = #{sortOrder}, map_enabled = #{mapEnabled,jdbcType=BOOLEAN}
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateSortOrder">
+        UPDATE category SET sort_order = #{sortOrder} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM category WHERE id = #{id}
+    </delete>
+
+    <update id="fillMapEnabled">
+        UPDATE category
+        SET map_enabled = CASE WHEN name = #{travelName} THEN TRUE ELSE FALSE END
+        WHERE map_enabled IS NULL
+    </update>
+</mapper>

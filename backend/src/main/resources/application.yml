@@ -1,0 +1,54 @@
+# ─────────────────────────────────────────────────────────────
+# 공통 설정 (모든 프로필에 적용)
+#   프로필별 설정은 application-{프로필}.yml 이 이 파일 위에 덮어씁니다.
+#   - local : 내 PC 개발 (기본값)      → application-local.yml
+#   - dev   : 개발/테스트 서버          → application-dev.yml
+#   - prod  : 운영 서버                 → application-prod.yml
+#   - mybatis : DB 처리를 JPA 대신 MyBatis 로 (위 프로필과 함께) → application-mybatis.yml
+#   프로필 선택: SPRING_PROFILES_ACTIVE=dev  또는  gradle bootRun --args='--spring.profiles.active=dev'
+# ─────────────────────────────────────────────────────────────
+server:
+  port: ${SERVER_PORT:8080}
+  servlet:
+    session:
+      timeout: 30m          # 30분 동안 요청이 없으면 로그아웃
+      cookie:
+        http-only: true     # JS(document.cookie)로 세션 쿠키를 읽지 못하게 → XSS 로 탈취 방지
+        same-site: lax      # 다른 사이트에서 보낸 POST/PUT/DELETE 에는 쿠키가 실리지 않음 → CSRF 방어
+
+spring:
+  profiles:
+    default: local          # 프로필을 지정하지 않으면 local 로 실행
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: true
+  h2:
+    console:
+      enabled: false        # 기본은 끔. local 에서만 켭니다.
+
+# MyBatis 설정 (mybatis 프로필에서 사용 — application-mybatis.yml)
+mybatis:
+  mapper-locations: classpath:mapper/*.xml                  # SQL 을 적은 XML 위치
+  type-aliases-package: com.example.board.mybatis.domain    # XML 에서 PostVO 처럼 짧은 이름으로 쓰기
+  configuration:
+    map-underscore-to-camel-case: true                      # 칸 이름 view_count → 필드 viewCount 자동 연결
+
+# 네이버 지역 검색 API (여행 글쓰기의 장소 검색) — https://developers.naver.com 에서 애플리케이션 등록
+# 키는 코드에 적지 말고 환경변수로 넣으세요. 비어 있으면 OpenStreetMap 검색으로 대신합니다.
+naver:
+  search:
+    client-id: ${NAVER_SEARCH_CLIENT_ID:}
+    client-secret: ${NAVER_SEARCH_CLIENT_SECRET:}
+
+# 이 프로젝트 전용 설정 (WebConfig, DataInitializer 에서 사용)
+app:
+  cors:
+    # 프론트엔드 주소. 쉼표로 여러 개. (vite proxy 를 쓰면 없어도 동작)
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:}
+  seed:
+    sample-data: false      # true 면 빈 DB 에 샘플 회원 4명·게시글 55개 생성
+  admin:
+    # 관리자 계정(admin) 비밀번호. 비어 있으면 관리자 계정을 자동으로 만들지 않습니다.
+    password: ${ADMIN_PASSWORD:}
